@@ -16,7 +16,11 @@ scored with a fully synthesized Web Audio soundtrack. No game engine. No third-p
 ---
 
 <p align="center">
-  <img src="docs/screenshots/01-island.jpg" alt="SHUAMONE'S ISLAND — the island" width="640" />
+  <a href="docs/design-cards/private-living-world.png">
+    <img src="docs/design-cards/private-living-world.png" alt="SHUAMONE'S ISLAND — A Private Island Living World" width="640" />
+  </a>
+  <br/>
+  <em>① A Private Living World — the island's art direction</em>
 </p>
 
 ## What is this?
@@ -28,11 +32,6 @@ SHUAMONE'S ISLAND is a small, complete 3D world you can walk, drive, fly and div
 - **A living coast** — coral reef with clownfish, butterflyfish and sea turtles, an articulated Reef sunbird, waterfalls, a swing, and a café.
 - **Signature machines** — the X-01 / X-02 convertibles with a two-piece folding hardtop, the K-01 rotating underground garage, the S-01 superyacht, and the AIR-01 private aircraft.
 - **Original everything** — every model is authored in Blender for this project (source `.blend` and generation scripts included), the terrain and foliage are procedural, the soundtrack *Trade Wind Letters* and all sound effects are synthesized at runtime, and the film narration is generated locally with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M).
-
-| | |
-|---|---|
-| <img src="docs/screenshots/05-waterfall-lagoon.jpg" alt="Waterfall lagoon" width="320" /> | <img src="docs/screenshots/06-marina.jpg" alt="Marina" width="320" /> |
-| <img src="docs/screenshots/03-reef.jpg" alt="Coral reef" width="320" /> | <img src="docs/screenshots/05-house.jpg" alt="Signature villa" width="320" /> |
 
 ## Run locally
 
@@ -65,12 +64,33 @@ root path? `npm run build -- --base=/`
 
 ## Design cards
 
-Seven approved visual design boards define the island's art direction — [all in `docs/design-cards/`](docs/design-cards/).
+Seven approved concept boards define the island — from the world itself, through its living ecosystem, to the signature assets you can walk in, drive and fly. [Full resolution in `docs/design-cards/`](docs/design-cards/).
 
-| | | |
-|---|---|---|
-| <img src="docs/design-cards/visual-bible.png" width="260" alt="Visual Bible" /> | <img src="docs/design-cards/private-living-world.png" width="260" alt="A Private Living World" /> | <img src="docs/design-cards/signature-villa.png" width="260" alt="Signature Villa" /> |
-| Visual Bible | A Private Living World | Signature Villa |
+② The Visual Bible maps all seven core assets and the visitor's experience flow — from arrival to finale:
+
+<p align="center">
+  <a href="docs/design-cards/visual-bible.png">
+    <img src="docs/design-cards/visual-bible.png" alt="Visual Bible — core assets and experience flow" width="640" />
+  </a>
+</p>
+
+③ A living, breathing natural world:
+
+<p align="center">
+  <a href="docs/design-cards/natural-ecosystem.png">
+    <img src="docs/design-cards/natural-ecosystem.png" alt="Natural Ecosystem — waterfall rainforest, coral reef and island wildlife" width="640" />
+  </a>
+</p>
+
+The signature series — ④ where you live, ⑤ how you drive, ⑥ how you sail:
+
+| ④ Signature Villa | ⑤ Signature Vehicles |
+|---|---|
+| <a href="docs/design-cards/signature-villa.png"><img src="docs/design-cards/signature-villa.png" alt="Signature Villa — glass and stone residence with infinity pool" width="320" /></a> | <a href="docs/design-cards/signature-vehicles.png"><img src="docs/design-cards/signature-vehicles.png" alt="Signature Vehicles — X-01 and X-02 hypercars" width="320" /></a> |
+
+| ⑥ S-01 Superyacht | ⑦ Kinetic Arrival & Aerial |
+|---|---|
+| <a href="docs/design-cards/superyacht-visual-bible.png"><img src="docs/design-cards/superyacht-visual-bible.png" alt="S-01 Superyacht — 42 m signature series flagship" width="320" /></a> | <a href="docs/design-cards/kinetic-arrival-aerial.png"><img src="docs/design-cards/kinetic-arrival-aerial.png" alt="K-01 Kinetic Garage and AIR-01 helicopter — arrival and aerial experience" width="320" /></a> |
 
 ## Project layout
 
