@@ -16,8 +16,8 @@ scored with a fully synthesized Web Audio soundtrack. No game engine. No third-p
 ---
 
 <p align="center">
-  <a href="docs/design-cards/private-living-world.png">
-    <img src="docs/design-cards/private-living-world.png" alt="SHUAMONE'S ISLAND — A Private Island Living World" width="640" />
+  <a href="docs/design-cards/luxury-world.png">
+    <img src="docs/design-cards/luxury-world.png" alt="SHUAMONE'S ISLAND — A Private Island Living World" width="800" />
   </a>
   <br/>
   <em>① A Private Living World — the island's art direction</em>
