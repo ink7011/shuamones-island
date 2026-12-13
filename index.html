@@ -1,0 +1,187 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <title>SHUAMONE'S ISLAND</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body {
+        margin: 0;
+        background: #75cede;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+      aside {
+        position: absolute;
+        left: 3%;
+        bottom: 5%;
+        color: white;
+        text-shadow: 0 1px 6px #143237;
+        font: 600 11px system-ui;
+        letter-spacing: 3px;
+        pointer-events: none;
+      }
+      strong {
+        display: block;
+        font: italic 36px Georgia;
+        letter-spacing: 0;
+        margin: 5px 0 12px;
+      }
+      small {
+        letter-spacing: 1px;
+      }
+    </style>
+    <link rel="stylesheet" href="/src/controls.css" />
+    <link rel="stylesheet" href="/src/menu.css" />
+  </head>
+  <body>
+    <div id="menu">
+      <div class="cover">
+        <h1>
+          SHUAMONE'S<br />ISLAND<span>A WORLD WORTH GETTING LOST IN.</span>
+        </h1>
+        <div id="choices" hidden>
+          <button id="tour">
+            THE ISLAND EXPERIENCE<small
+              >GUIDED CINEMATIC JOURNEYS</small
+            ></button
+          ><button id="free">
+            FREE EXPLORATION<small>EXPLORE AT YOUR OWN PACE</small>
+          </button>
+        </div>
+        <div id="loading">LOADING COAST…</div>
+        <div id="lengths" hidden>
+          <button id="teaser">
+            THE ISLAND IN A DAY<small
+              >FEATURED FILM · 2:55 · 16:9</small
+            ></button
+          ><button id="cinema">
+            THE SHUAMONE EXPERIENCE<small>IN-GAME TOUR · 10 MIN</small></button
+          ><button id="back">Back</button>
+        </div>
+      </div>
+    </div>
+    <div id="flight" hidden>
+      <div id="caption"></div>
+      <button id="exit">Exit tour</button>
+      <div id="transport">
+        <div id="scrub">
+          <span id="counter">00:00</span
+          ><input
+            id="seek"
+            type="range"
+            min="0"
+            max="600"
+            step="0.1"
+            value="0"
+            aria-label="Film time in seconds"
+          /><button id="rate" aria-label="Playback speed">1×</button>
+        </div>
+        <progress id="bar" max="1"></progress>
+        <div>
+          <button id="play">Play</button><button id="skip">Skip</button
+          ><button id="restart">Restart</button>
+        </div>
+      </div>
+    </div>
+    <main id="hud" hidden>
+      <div id="watch"><time>06:00</time><span id="period">Morning</span></div>
+      <div id="notice" role="status"></div>
+      <aside>
+        SHUAMONE'S ISLAND<strong>Loading coast…</strong>
+        <div class="guide">
+          WASD / Arrows · Move　 Drag · Rotate Camera　 Two-finger Scroll ·
+          Zoom<br />
+          Shift · Move Faster　 Q / E · Down / Up　 O · Offshore　 1–8 · Views　
+          Esc · Pause　 H · Hide　 I · Interiors　 V · Estate　 Y · Yacht　 B ·
+          Highlights　 M · Lift
+        </div>
+      </aside>
+      <nav>
+        <button id="guide"></button> <button id="reef">Reef · R</button
+        ><button id="swing">Swing · F</button
+        ><button id="night">Preview · N</button>
+        <button id="menuButton">Menu</button>
+        <button id="settings" aria-expanded="false" aria-controls="panel">
+          ☷　Controls
+        </button>
+        <button id="pause" aria-label="Pause">Ⅱ</button>
+      </nav>
+      <section id="panel" hidden>
+        <label for="sensitivity"
+          >Camera sensitivity <output id="value"></output
+        ></label>
+        <input type="range" id="sensitivity" min="0.25" max="3" step="0.05" />
+        <label
+          >Invert vertical camera <input type="checkbox" id="invert"
+        /></label>
+        <label>Virtual camera pad <input type="checkbox" id="enabled" /></label>
+        <label
+          >Offshore fireworks<input
+            id="fireworks"
+            type="checkbox"
+            checked /></label
+        ><label
+          >Island notices<input id="notices" type="checkbox" checked
+        /></label>
+        <fieldset>
+          <legend>Island sound</legend>
+          <label
+            >Master<input
+              id="master"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01" /></label
+          ><label
+            >Music · off for Pure Nature<input
+              id="bgm"
+              type="checkbox"
+              checked /></label
+          ><label
+            >Music<input
+              id="music"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01" /></label
+          ><label
+            >Ambience<input
+              id="ambient"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01" /></label
+          ><label
+            >Effects<input
+              id="effects"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01" /></label
+          ><label>Mute<input id="mute" type="checkbox" /></label>
+        </fieldset>
+        <button id="reset">Reset controls</button>
+      </section>
+      <footer>
+        <div id="pad" aria-label="Drag to rotate camera"><i></i></div>
+        <div class="zoom">
+          <button id="out" aria-label="Zoom out">−</button>
+          <button
+            id="home"
+            title="Reset camera distance"
+            aria-label="Reset camera distance"
+          >
+            ↺
+          </button>
+          <button id="in" aria-label="Zoom in">+</button>
+        </div>
+      </footer>
+    </main>
+    <button id="resume" hidden>▶　Resume flight</button>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
