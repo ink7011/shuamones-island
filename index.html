@@ -1,0 +1,209 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="description" content="HEAR. SEE. FEEL. An island beyond the senses. Explore SHUAMONE’S ISLAND — a private island world in your browser." />
+    <meta property="og:image" content="film384/poster.jpg" />
+    <title>SHUAMONE'S ISLAND</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>body{background:#75cede;margin:0;overflow:hidden}canvas{display:block}aside{color:#fff;text-shadow:0 1px 6px #143237;letter-spacing:3px;pointer-events:none;font:600 11px system-ui;position:absolute;bottom:5%;left:3%}strong{letter-spacing:0;margin:5px 0 12px;font:italic 36px Georgia;display:block}small{letter-spacing:1px}</style>
+    <script type="module" crossorigin src="/shuamones-island/assets/index-Dq7ApOSq.js"></script>
+    <link rel="stylesheet" crossorigin href="/shuamones-island/assets/index-CyaJmGPI.css">
+  </head>
+  <body>
+    <div id="menu">
+      <select data-language aria-label="Language">
+        <option value="en">English</option>
+        <option value="zh-CN">简体中文</option>
+      </select>
+      <div class="cover">
+        <h1>
+          SHUAMONE'S<br />ISLAND<span>HEAR. SEE. FEEL.</span>
+        </h1>
+        <div id="choices" hidden>
+          <button id="tour">
+            CINEMATIC EXPERIENCE<small>OFFICIAL FILM · 1:55 · 16:9</small></button
+          ><button id="free">
+            FREE EXPLORATION<small>DRIVE · DISCOVER · EXPLORE</small>
+          </button>
+        </div>
+        <div id="loading">LOADING COAST…</div>
+      </div>
+    </div>
+    <dialog id="debut" aria-labelledby="debutTitle">
+      <div class="filmTop">
+        <b id="debutTitle">HEAR. SEE. FEEL.</b>
+        <label>Subtitles <select aria-label="Subtitles">
+          <option value="">No subtitles</option>
+          <option value="en">English</option>
+          <option value="zh">简体中文</option>
+          <option value="both">Bilingual</option>
+        </select></label>
+        <button type="button">Close</button>
+      </div>
+      <div class="screen"><video playsinline controls preload="none" poster="film384/poster.jpg" width="1920" height="1080" src="film384/Island.mp4" aria-label="Official film">
+        <track kind="subtitles" id="en" src="film384/en.vtt" label="English" srclang="en">
+        <track kind="subtitles" id="zh" src="film384/zh-CN.vtt" label="简体中文" srclang="zh-CN">
+        <track kind="subtitles" id="both" src="film384/bilingual.vtt" label="English + 简体中文" srclang="mul">
+      </video><div class="captions" aria-hidden="true"></div></div>
+      <div class="filmFoot"><span>An island beyond the senses.</span><output></output><span>English audio · 1:55</span></div>
+    </dialog>
+    <div id="flight" hidden>
+      <div id="caption"></div>
+      <button id="exit">Exit tour</button>
+      <div id="transport">
+        <div id="scrub">
+          <span id="counter">00:00</span
+          ><input
+            id="seek"
+            type="range"
+            min="0"
+            max="600"
+            step="0.1"
+            value="0"
+            aria-label="Film time in seconds"
+          /><button id="rate" aria-label="Playback speed">1×</button>
+        </div>
+        <progress id="bar" max="1"></progress>
+        <div>
+          <button id="play">Play</button><button id="skip">Skip</button
+          ><button id="restart">Restart</button>
+        </div>
+      </div>
+    </div>
+    <dialog id="journal" aria-label="Island handbook">
+      <header>
+        <select data-language aria-label="Language">
+          <option value="en">English</option>
+          <option value="zh-CN">简体中文</option>
+        </select>
+        <span>SHUAMONE’S ISLAND</span
+        ><button data-go="close" aria-label="Close">×</button>
+      </header>
+      <div class="sections">
+        <button data-go="Drive">Drive</button
+        ><button data-go="Discover">Discover</button
+        ><button data-go="Explore">Explore</button
+        ><button data-go="Your Island">Your Island</button>
+      </div>
+      <section id="pages"></section>
+    </dialog>
+    <button id="ident" aria-live="polite" tabindex="-1"></button>
+    <main id="hud" hidden>
+      <div id="watch"><time>06:00</time><span id="period">Morning</span></div>
+      <div id="notice" role="status"></div>
+      <div id="driveStatus" hidden></div>
+      <aside>
+        SHUAMONE'S ISLAND<strong>Loading coast…</strong>
+        <div class="guide">
+          WASD / Arrows · Move　 Drag · Rotate Camera　 Two-finger Scroll ·
+          Zoom<br />
+          Shift · Move Faster　 Q / E · Down / Up　 O · Offshore　 1–8 · Views　
+          Esc · Pause　 H · Hide　 I · Interiors　 V · Estate　 Y · Yacht　 B ·
+          Highlights　 M · Lift　 J · Field Guide　 E · Enter nearby X-01
+        </div>
+      </aside>
+      <nav>
+        <button id="journalButton">Island · J</button>
+        <button id="guide"></button> <button id="reef">Reef · R</button
+        ><button id="swing">Swing · F</button
+        ><button id="night">Preview · N</button>
+        <button id="menuButton">Menu</button>
+        <button id="settings" aria-expanded="false" aria-controls="panel">
+          ☷　Controls
+        </button>
+        <button id="pause" aria-label="Pause">Ⅱ</button>
+      </nav>
+      <section id="panel" hidden>
+        <label
+          >Language<select data-language aria-label="Language">
+            <option value="en">English</option>
+            <option value="zh-CN">简体中文</option>
+          </select></label
+        ><label>Thunderstorm<input id="storm" type="checkbox" /></label
+        ><output id="weatherStatus">Clear skies</output
+        ><label>Yacht cruise<button id="sail">Start cruise</button></label
+        ><label for="sensitivity"
+          >Camera sensitivity <output id="value"></output
+        ></label>
+        <input type="range" id="sensitivity" min="0.25" max="3" step="0.05" />
+        <label
+          >Invert vertical camera <input type="checkbox" id="invert"
+        /></label>
+        <label>Virtual camera pad <input type="checkbox" id="enabled" /></label>
+        <label
+          >Offshore fireworks<input
+            id="fireworks"
+            type="checkbox"
+            checked /></label
+        ><label
+          >Island notices<input id="notices" type="checkbox" checked
+        /></label>
+        <fieldset>
+          <legend>Island sound</legend>
+          <label
+            >Master<input
+              id="master"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01" /></label
+          ><label
+            >Music · off for Pure Nature<input
+              id="bgm"
+              type="checkbox"
+              checked /></label
+          ><label
+            >Music<input
+              id="music"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01" /></label
+          ><label
+            >Ambience<input
+              id="ambient"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01" /></label
+          ><label
+            >Effects<input
+              id="effects"
+              type="range"
+              min="0"
+              max="1"
+              step="0.01" /></label
+          ><label
+            >Voiceover<input id="voice" type="range" min="0" max="1" step=".01"
+          /></label>
+          <label
+            >Vinyl<input
+              id="vinyl"
+              type="range"
+              min="0"
+              max="1"
+              step=".01" /></label
+          ><label>Mute<input id="mute" type="checkbox" /></label>
+        </fieldset>
+        <button id="reset">Reset controls</button>
+      </section>
+      <footer>
+        <div id="pad" aria-label="Drag to rotate camera"><i></i></div>
+        <div class="zoom">
+          <button id="out" aria-label="Zoom out">−</button>
+          <button
+            id="home"
+            title="Reset camera distance"
+            aria-label="Reset camera distance"
+          >
+            ↺
+          </button>
+          <button id="in" aria-label="Zoom in">+</button>
+        </div>
+      </footer>
+    </main>
+    <button id="resume" hidden>▶　Resume flight</button>
+  </body>
+</html>
