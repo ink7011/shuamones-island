@@ -1,3 +1,4 @@
+import { storm, weather } from "./islandEvents";
 import { world } from "./clock";
 import * as T from "three";
 import { height, smooth, edgeHeight } from "./terrain";
@@ -63,6 +64,11 @@ export function atmosphere(scene: T.Scene, camera: T.PerspectiveCamera) {
       ((1 - 0.78 * n) * (1.52 + sub * 0.6) + world.flash.value * 0.19) *
       Math.exp(-0.027 * d);
     sun.intensity = (2.35 - 0.86 * w) * dim * (1 - n) * Math.exp(-0.054 * d);
+    sun.intensity *= 1 - 0.66 * storm.value;
+    hemi.intensity =
+      hemi.intensity * (1 - 0.25 * storm.value) +
+      weather.flash * 0.82 * (1 - sub);
+    fog.density += 0.0019 * storm.value * (1 - sub);
     sun.color
       .set(0xffedce)
       .lerp(deep.set(0xff9958), w)

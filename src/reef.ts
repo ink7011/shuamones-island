@@ -18,7 +18,7 @@ export function reef(
     v = brain.attributes.position;
   for (let i = 0; i < v.count; i++) {
     const p = V(v.getX(i), v.getY(i), v.getZ(i));
-    p.multiplyScalar(0.96 + 0.073 * S(p.y * 21 + 4 * S(p.x * 9 + p.z * 10)));
+    p.multiplyScalar(0.96 + 0.014*S(p.z*44+p.x*15) + 0.073 * S(p.y * 21 + 4 * S(p.x * 9 + p.z * 10)));
     v.setXYZ(i, p.x, p.y, p.z);
   }
   brain.computeVertexNormals();
@@ -84,6 +84,12 @@ export function reef(
       z = i >= 1160 ? 402 + R() * 74 : 374 + R() * 134,
       y = height(x, z);
     if (Math.hypot(x - 230.87, z - 423) < 1.45) continue;
+    // Reserve a clear footprint in the coral garden for two high-detail specimens.
+    if (
+      Math.hypot(x - 233.6, z - 424) < 0.97 ||
+      Math.hypot(x - 230.28, z - 424.6) < 0.71
+    )
+      continue;
     if (y > -0.3 || Math.abs(x + 140) < 1.7) continue;
     if (y > -2) {
       for (let j = 0; j < 8; j++)
@@ -145,6 +151,19 @@ export function reef(
         branchMat,
       );
   }
+  for (const [id, x, z, scale] of [
+    ["Acropora", 233.6, 424, 1.52],
+    ["Brain", 230.28, 424.6, 1.33],
+  ] as const) {
+    const y = height(x, z);
+    b.add(models[id], V(x, y - 0.036, z), scale, 0xffffff, [0, 0.72, 0]);
+    reefs.push({
+      x,
+      y: y + scale * (id === "Brain" ? 0.48 : 0.8),
+      z,
+      r: 0.58 * scale,
+    });
+  }
   function swim(
     name: string,
     x: number,
@@ -169,7 +188,7 @@ export function reef(
       models[name],
       V(x, y, z),
       size,
-      0xffffff,
+      name==="silver"? (phase>.01?0xe0f7ff:0xfff5e7):0xffffff,
       [],
       (t, obj) => {
         const a =
@@ -198,6 +217,11 @@ export function reef(
           ),
           pz,
         );
+        // Reserve the turtle's entire swept shell and foreflipper envelope.
+        if (size<.65 && Math.abs(px-232)<3 && pz>430 && pz<436) {
+          const gap=Math.hypot(Math.max(0,Math.abs(px-232)-1.08),Math.max(0,Math.abs(pz-433)-.35),obj.position.y+2.55)
+          if(gap<1.22) obj.position.z+=(pz<433?-1:1)*(1.22-gap)
+        }
         obj.rotation.y =
           Math.atan2(S(a) * 0.32, C(a)) +
           (name === "whale" ? 0.015 : 0.061) *
@@ -246,7 +270,16 @@ export function reef(
         (t, o) => (o.rotation.z = 0.22 * S(1.6 * t + a) + 0.32 * C(a)),
       );
     }
-    swim("clown", x, z, y + 0.44, i === 24 ? 0.25 : 0.19, 0.26, 1.3, i);
+    swim(
+      i === 24 ? "ocellaris" : "clown",
+      x,
+      z,
+      y + 0.44,
+      i === 24 ? 0.25 : 0.19,
+      0.26,
+      1.3,
+      i,
+    );
   }
   for (const [name, z, y, n, size] of [
     ["silver", 386, -0.58, 28, 0.16],
@@ -297,27 +330,6 @@ export function reef(
     );
   }
   // Private bay. Stay below the wave trough and above the sloping bottom.
-  const turtle = models.green.clone();
-  const shell = turtle.attributes.position,
-    skin = turtle.attributes.color;
-  for (let j = 0; j < shell.count; j++) {
-    const x = shell.getX(j),
-      y = shell.getY(j),
-      z = shell.getZ(j);
-    const r = Math.hypot(x / 0.53, z / 0.39);
-    if (y > 0.09 && r < 1) {
-      shell.setY(j, 0.19 * Math.sqrt(1 - r * r * 0.89) + 0.035 * (y - 0.1));
-      const a = Math.atan2(z, x);
-      const edge =
-        Math.abs(Math.sin(5 * a + 1.3 * r)) < 0.08 ||
-        Math.abs(r - 0.51) < 0.032;
-      new T.Color(edge ? 0xe1b074 : 0x916139)
-        .multiplyScalar(0.81 + 0.23 * Math.sin(28 * r + Math.cos(10 * a)))
-        .toArray(skin.array, j * 3);
-    } else if (y < 0 && r < 1) new T.Color(0xcabe8b).toArray(skin.array, j * 3);
-  }
-  turtle.computeVertexNormals();
-  models.bayTurtle = turtle;
   swim("bayTurtle", 232, 433, -2.55, 1.21, 1.08, 0.42, 0.2);
   for (let i = 0; i < 49; i++)
     swim(
@@ -341,23 +353,6 @@ export function reef(
       0.64,
       i * 2.4,
     );
-  const tang = models.angel.clone(),
-    tp = tang.attributes.position,
-    tc = tang.attributes.color;
-  tang.computeBoundingBox();
-  const bounds = tang.boundingBox!;
-  for (let i = 0; i < tp.count; i++) {
-    const u = (tp.getX(i) - bounds.min.x) / (bounds.max.x - bounds.min.x),
-      v = (tp.getY(i) - bounds.min.y) / (bounds.max.y - bounds.min.y);
-    const tint =
-      u < 0.19
-        ? 0xffc52a
-        : v > 0.85 || Math.abs(v - 0.49 - 0.18 * Math.sin(u * 5)) < 0.073
-          ? 0x09132d
-          : 0x1561ed;
-    new T.Color(tint).toArray(tc.array, i * 3);
-  }
-  models.tang = tang;
   swim("tang", 232, 429, -2.6, 0.46, 1, 0.65, 2);
   swim("green", -134, 429, -4.9, 1.12, 4, 0.24, 0);
   swim("hawksbill", -135, 415, -2.45, 0.78, 3, 0.32, 1);

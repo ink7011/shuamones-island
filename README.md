@@ -27,11 +27,13 @@ scored with a fully synthesized Web Audio soundtrack. No game engine. No third-p
 
 SHUAMONE'S ISLAND is a small, complete 3D world you can walk, drive, fly and dive through:
 
-- **Two guided journeys** — *The Island in a Day* (featured film, 2:55, 16:9) and the ten-minute *SHUAMONE Experience* in-game cinematic tour.
-- **Free exploration** — a full day cycle from 06:00 morning to night, with weather, fireworks events and coastal guides.
+- **Cinematic Experience** — the official film *HEAR. SEE. FEEL.* (1:55, English narration with English / 简体中文 / bilingual subtitles) where bundled; otherwise a ten-minute in-engine guided tour of the island.
+- **Free exploration** — a full day cycle from 06:00 morning to night, with weather, fireworks events, coastal guides, a vinyl lounge turntable and a botanical field guide.
 - **A living coast** — coral reef with clownfish, butterflyfish and sea turtles, an articulated Reef sunbird, waterfalls, a swing, and a café.
 - **Signature machines** — the X-01 / X-02 convertibles with a two-piece folding hardtop, the K-01 rotating underground garage, the S-01 superyacht, and the AIR-01 private aircraft.
 - **Original everything** — every model is authored in Blender for this project (source `.blend` and generation scripts included), the terrain and foliage are procedural, the soundtrack *Trade Wind Letters* and all sound effects are synthesized at runtime, and the film narration is generated locally with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M).
+
+> **Note on the film** — the 160 MB film master is not stored in this repository. `public/film384/` ships the poster and subtitles; when the video file is absent (as on the web version), the film entry automatically falls back to the in-engine tour.
 
 ## Run locally
 

@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="data:," />
+    <meta name="description" content="HEAR. SEE. FEEL. An island beyond the senses. Explore SHUAMONE’S ISLAND — a private island world in your browser." />
+    <meta property="og:image" content="film384/poster.jpg" />
     <title>SHUAMONE'S ISLAND</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <style>
@@ -35,35 +37,47 @@
       }
     </style>
     <link rel="stylesheet" href="/src/controls.css" />
+    <link rel="stylesheet" href="/src/field.css" />
     <link rel="stylesheet" href="/src/menu.css" />
   </head>
   <body>
     <div id="menu">
+      <select data-language aria-label="Language">
+        <option value="en">English</option>
+        <option value="zh-CN">简体中文</option>
+      </select>
       <div class="cover">
         <h1>
-          SHUAMONE'S<br />ISLAND<span>A WORLD WORTH GETTING LOST IN.</span>
+          SHUAMONE'S<br />ISLAND<span>HEAR. SEE. FEEL.</span>
         </h1>
         <div id="choices" hidden>
           <button id="tour">
-            THE ISLAND EXPERIENCE<small
-              >GUIDED CINEMATIC JOURNEYS</small
-            ></button
+            CINEMATIC EXPERIENCE<small>OFFICIAL FILM · 1:55 · 16:9</small></button
           ><button id="free">
-            FREE EXPLORATION<small>EXPLORE AT YOUR OWN PACE</small>
+            FREE EXPLORATION<small>DRIVE · DISCOVER · EXPLORE</small>
           </button>
         </div>
         <div id="loading">LOADING COAST…</div>
-        <div id="lengths" hidden>
-          <button id="teaser">
-            THE ISLAND IN A DAY<small
-              >FEATURED FILM · 2:55 · 16:9</small
-            ></button
-          ><button id="cinema">
-            THE SHUAMONE EXPERIENCE<small>IN-GAME TOUR · 10 MIN</small></button
-          ><button id="back">Back</button>
-        </div>
       </div>
     </div>
+    <dialog id="debut" aria-labelledby="debutTitle">
+      <div class="filmTop">
+        <b id="debutTitle">HEAR. SEE. FEEL.</b>
+        <label>Subtitles <select aria-label="Subtitles">
+          <option value="">No subtitles</option>
+          <option value="en">English</option>
+          <option value="zh">简体中文</option>
+          <option value="both">Bilingual</option>
+        </select></label>
+        <button type="button">Close</button>
+      </div>
+      <div class="screen"><video playsinline controls preload="none" poster="film384/poster.jpg" width="1920" height="1080" src="film384/Island.mp4" aria-label="Official film">
+        <track kind="subtitles" id="en" src="film384/en.vtt" label="English" srclang="en">
+        <track kind="subtitles" id="zh" src="film384/zh-CN.vtt" label="简体中文" srclang="zh-CN">
+        <track kind="subtitles" id="both" src="film384/bilingual.vtt" label="English + 简体中文" srclang="mul">
+      </video><div class="captions" aria-hidden="true"></div></div>
+      <div class="filmFoot"><span>An island beyond the senses.</span><output></output><span>English audio · 1:55</span></div>
+    </dialog>
     <div id="flight" hidden>
       <div id="caption"></div>
       <button id="exit">Exit tour</button>
@@ -87,9 +101,28 @@
         </div>
       </div>
     </div>
+    <dialog id="journal" aria-label="Island handbook">
+      <header>
+        <select data-language aria-label="Language">
+          <option value="en">English</option>
+          <option value="zh-CN">简体中文</option>
+        </select>
+        <span>SHUAMONE’S ISLAND</span
+        ><button data-go="close" aria-label="Close">×</button>
+      </header>
+      <div class="sections">
+        <button data-go="Drive">Drive</button
+        ><button data-go="Discover">Discover</button
+        ><button data-go="Explore">Explore</button
+        ><button data-go="Your Island">Your Island</button>
+      </div>
+      <section id="pages"></section>
+    </dialog>
+    <button id="ident" aria-live="polite" tabindex="-1"></button>
     <main id="hud" hidden>
       <div id="watch"><time>06:00</time><span id="period">Morning</span></div>
       <div id="notice" role="status"></div>
+      <div id="driveStatus" hidden></div>
       <aside>
         SHUAMONE'S ISLAND<strong>Loading coast…</strong>
         <div class="guide">
@@ -97,10 +130,11 @@
           Zoom<br />
           Shift · Move Faster　 Q / E · Down / Up　 O · Offshore　 1–8 · Views　
           Esc · Pause　 H · Hide　 I · Interiors　 V · Estate　 Y · Yacht　 B ·
-          Highlights　 M · Lift
+          Highlights　 M · Lift　 J · Field Guide　 E · Enter nearby X-01
         </div>
       </aside>
       <nav>
+        <button id="journalButton">Island · J</button>
         <button id="guide"></button> <button id="reef">Reef · R</button
         ><button id="swing">Swing · F</button
         ><button id="night">Preview · N</button>
@@ -111,7 +145,15 @@
         <button id="pause" aria-label="Pause">Ⅱ</button>
       </nav>
       <section id="panel" hidden>
-        <label for="sensitivity"
+        <label
+          >Language<select data-language aria-label="Language">
+            <option value="en">English</option>
+            <option value="zh-CN">简体中文</option>
+          </select></label
+        ><label>Thunderstorm<input id="storm" type="checkbox" /></label
+        ><output id="weatherStatus">Clear skies</output
+        ><label>Yacht cruise<button id="sail">Start cruise</button></label
+        ><label for="sensitivity"
           >Camera sensitivity <output id="value"></output
         ></label>
         <input type="range" id="sensitivity" min="0.25" max="3" step="0.05" />
@@ -162,6 +204,16 @@
               min="0"
               max="1"
               step="0.01" /></label
+          ><label
+            >Voiceover<input id="voice" type="range" min="0" max="1" step=".01"
+          /></label>
+          <label
+            >Vinyl<input
+              id="vinyl"
+              type="range"
+              min="0"
+              max="1"
+              step=".01" /></label
           ><label>Mute<input id="mute" type="checkbox" /></label>
         </fieldset>
         <button id="reset">Reset controls</button>

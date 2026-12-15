@@ -1,5 +1,6 @@
+import { lane as road, pose, lens, mount } from "./vehicle";
 import * as T from "three";
-import { level, radius, surfaceHeight } from "./terrain";
+import { surfaceHeight } from "./terrain";
 import { world, daylight } from "./clock";
 import { cinema } from "./cinema";
 import { lift } from "./motor";
@@ -16,6 +17,7 @@ export const edit = {
   pitch: 0,
   roll: 0,
   spin: 0,
+  steer: 0,
   train: new T.Vector3(),
 };
 export const beats = [0, 12, 28, 36, 61, 75, 89, 110, 135, 150, 169, 175];
@@ -23,10 +25,7 @@ const ease = T.MathUtils.smoothstep,
   lerp = T.MathUtils.lerp;
 const ahead = new T.Vector3(),
   up = new T.Vector3(0, 1, 0);
-function road(t: number, p: T.Vector3) {
-  const r = radius(t) + 2.1;
-  return p.set(r * Math.sin(t), level(t) + 0.18, r * Math.cos(t));
-}
+const bend = new T.Vector3();
 function drive(c: T.PerspectiveCamera, u: number) {
   const a =
     0.81 + (edit.short ? u - 0.044 * Math.sin(2 * Math.PI * u) : u) * 0.74;
@@ -34,13 +33,24 @@ function drive(c: T.PerspectiveCamera, u: number) {
   road(a + 0.0002, ahead)
     .sub(p)
     .normalize();
-  edit.pitch = Math.asin(ahead.y);
-  edit.roll = Math.atan2(
-    -ahead.y * (Math.sin(a) * ahead.x + Math.cos(a) * ahead.z),
-    Math.sin(a) * -ahead.z + Math.cos(a) * ahead.x,
+  pose(
+    edit,
+    ahead,
+    Math.atan2(
+      -ahead.y * (Math.sin(a) * ahead.x + Math.cos(a) * ahead.z),
+      Math.sin(a) * -ahead.z + Math.cos(a) * ahead.x,
+    ),
+    (-u * 252) / 0.369,
   );
-  edit.spin = (-u * 252) / 0.369;
-  edit.yaw = Math.atan2(-ahead.z, ahead.x);
+  // Signed change in heading over approximately one wheelbase.
+  road(a + 0.008, bend)
+    .sub(p)
+    .normalize();
+  edit.steer = T.MathUtils.clamp(
+    2 * (ahead.z * bend.x - ahead.x * bend.z),
+    -0.55,
+    0.55,
+  );
   edit.roof = ease(u, 0.47, 0.62);
   edit.rain = ease(u, 0.42, 0.6) * (1 - ease(u, 0.92, 1));
   const inside = edit.short ? u > 0.68 || (u > 0.25 && u < 0.4) : u > 0.61;
@@ -53,9 +63,6 @@ function drive(c: T.PerspectiveCamera, u: number) {
       : u < 0.48
         ? 6.7
         : 4.9;
-  c.position
-    .copy(p)
-    .addScaledVector(ahead, inside ? (edit.short ? -0.072 : 0.32) : back);
   const side = edit.short
     ? inside
       ? 0.31
@@ -67,9 +74,7 @@ function drive(c: T.PerspectiveCamera, u: number) {
       : u < 0.26
         ? 2
         : -3;
-  c.position.x -= side * ahead.z;
-  c.position.z += side * ahead.x;
-  c.position.y += edit.short
+  const altitude = edit.short
     ? inside
       ? 1.037
       : 1.76
@@ -78,9 +83,20 @@ function drive(c: T.PerspectiveCamera, u: number) {
       : u < 0.26
         ? 2.6
         : 1.52;
-  if (inside) c.lookAt(road(a + 0.042, ahead).add(up));
-  else c.lookAt(p.x, p.y + 0.68, p.z);
-  c.fov = inside ? 72 : edit.short ? 38 : 48;
+  mount(
+    c.position,
+    p,
+    ahead,
+    inside ? (edit.short ? -0.072 : 0.32) : back,
+    side,
+    altitude,
+  );
+  lens(
+    c,
+    c.position,
+    inside ? road(a + 0.042, ahead).add(up) : ahead.set(p.x, p.y + 0.68, p.z),
+    inside ? 72 : edit.short ? 38 : 48,
+  );
 }
 export function direct(
   t: number,
@@ -148,10 +164,18 @@ export function direct(
       shot(58, 188 + 3 * (t - 61), 23 - (t - 61), 295, 217, 7, 334);
     else if (t >= 65 && t < 75) {
       // Enter the shaft above the car, clear the soffit before moving laterally.
-      const u=ease(t,65,69.9),v=ease(t,72,74.75)
-      const y=6.2-5.1*ease(lift.progress,3,7.7)
-      shot(55+22*u+9*v,202.6+6.4*u+3.45*v,y+7.6-5.28*u-.22*v,
-        309.6+2.5*u-2.36*v,209+4*v,y+.53,315)
+      const u = ease(t, 65, 69.9),
+        v = ease(t, 72, 74.75);
+      const y = 6.2 - 5.1 * ease(lift.progress, 3, 7.7);
+      shot(
+        55 + 22 * u + 9 * v,
+        202.6 + 6.4 * u + 3.45 * v,
+        y + 7.6 - 5.28 * u - 0.22 * v,
+        309.6 + 2.5 * u - 2.36 * v,
+        209 + 4 * v,
+        y + 0.53,
+        315,
+      );
     } else if (t >= 75 && t < 80)
       shot(
         66,

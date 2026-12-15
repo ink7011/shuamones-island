@@ -1,3 +1,6 @@
+import { languages } from "./locale";
+import { events, shipPoint } from "./islandEvents";
+languages();
 import { filmOverlay } from "./filmOverlay";
 import { edit } from "./film";
 import { ridge } from "./ridge";
@@ -127,7 +130,10 @@ function preset(i: number) {
   }
   const [label, x, y, z, a, b, c] = views[i];
   camera.position.set(x, y, z);
-  camera.lookAt(a, b, c);
+  if (i >= 32 && i < 38 && i !== 34) {
+    shipPoint(camera.position);
+    camera.lookAt(shipPoint(new T.Vector3(a, b, c)));
+  } else camera.lookAt(a, b, c);
 
   document.querySelector("strong")!.textContent = label;
 }
@@ -211,7 +217,11 @@ class WorldManager {
       }
       if (near && !loading && !marine && time.value >= retryAt) {
         loading = true;
-        loadDetails(resources, "marine")
+        Promise.all([
+          loadDetails(resources, "marine"),
+          loadDetails(resources, "hero/reef"),
+        ])
+          .then(([base, hero]) => ({ ...base, ...hero }))
           .then((models) => {
             if (disposed || time.value - lastNear > 1.1) {
               Object.values(models).forEach((g) => g.dispose());
@@ -251,6 +261,7 @@ class WorldManager {
     const ride = ridge(this.scene);
     const spillway = this.scene.getObjectByName("Cascade • permanent spillway");
     if (spillway) void renderer.compileAsync(spillway, camera, this.scene);
+    const island = events(this.scene);
     const overlay = filmOverlay(this.scene);
     const releaseBase = owners.retain(this.scene);
     const resize = () => this.perf.resize();
@@ -278,6 +289,7 @@ class WorldManager {
     };
     document.addEventListener("visibilitychange", resetTime);
     document.addEventListener("resume", resume);
+    const screening = document.querySelector<HTMLDialogElement>("#debut")!;
     renderer.setAnimationLoop((now) => {
       const elapsed = now - prev > 1000 ? 0 : Math.max(0, (now - prev) * 0.001);
       const dt = Math.min(0.08, elapsed);
@@ -287,9 +299,11 @@ class WorldManager {
         document.hidden ||
         controls.paused ||
         document.body.dataset.mode !== "free";
-      experience.suspend(frozen || controls.paused || document.hidden);
+      experience.suspend(screening.open || frozen || controls.paused || document.hidden);
+      if (screening.open) return;
       if (frozen || controls.paused || document.hidden) return;
       time.value += dt;
+      island.step(dt, document.body.dataset.mode === "free", camera);
       experience.update(dt, elapsed);
       (this.scene.fog as T.FogExp2).density = T.MathUtils.lerp(
         0.00125,
@@ -314,6 +328,7 @@ class WorldManager {
       privateEstate.update(camera.position);
       renderer.info.reset();
       renderer.render(this.scene, camera);
+      experience.capture(renderer.domElement);
       this.perf.sample(now);
     });
     addEventListener("pagehide", (e) => {
@@ -327,6 +342,7 @@ class WorldManager {
       removeEventListener("resize", resize);
       renderer.setAnimationLoop(null);
       marine?.dispose();
+      island.dispose();
       motors.dispose();
       privateEstate.dispose();
       rooms.dispose();

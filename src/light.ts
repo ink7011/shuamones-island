@@ -1,3 +1,4 @@
+import { storm } from "./islandEvents";
 import { world } from "./clock";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
@@ -94,7 +95,9 @@ export class LightingManager {
       this.lastShadow = time.value;
     }
     const s = this.sun;
-    this.sky.material.uniforms.storm.value = edit.short ? edit.rain : 0;
+    this.sky.material.uniforms.storm.value = edit.short
+      ? edit.rain
+      : storm.value;
     const angle = ((world.hour - 6) * Math.PI) / 12;
     solar.value.set(-Math.cos(angle), Math.sin(angle) + 0.07, 0.27).normalize();
     if (

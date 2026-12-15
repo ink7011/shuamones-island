@@ -34,6 +34,9 @@ export async function loadDetails(resources: Resources, name = "details") {
       "ray",
       "hawksbill",
       "green",
+      "bayTurtle",
+      "tang",
+      "ocellaris",
       "blue",
       "parrot",
       "silver",
@@ -147,7 +150,9 @@ export class Batch {
         const motion =
           species === "whale"
             ? "transformed.y+=.045*sin(swimTime*1.6+position.x*4.)*smoothstep(.08,.46,-position.x);"
-            : ["green", "hawksbill", "manta", "ray"].includes(species)
+            : ["green", "bayTurtle", "hawksbill", "manta", "ray"].includes(
+                  species,
+                )
               ? "transformed.y+=.24*sin(swimTime*2.2+abs(position.z)*2.)*smoothstep(.32,.84,abs(position.z));"
               : "transformed.z+=.076*sin(swimTime*5.8+position.x*5.+instanceMatrix[3].x)*smoothstep(.13,.59,-position.x);";
         material.customProgramCacheKey = () => motion;

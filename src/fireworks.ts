@@ -1,3 +1,4 @@
+import { writeText } from "./locale";
 import { edit } from "./film";
 import * as T from "three";
 import { DailyShow, freeClock, world } from "./clock";
@@ -171,7 +172,7 @@ export function fireworks(
                 : age < 5
                   ? "Fireworks · Estate beach"
                   : "";
-      if (notice.textContent !== text) notice.textContent = text;
+      writeText(notice, text);
       if (age >= 80 || age < 0) {
         if (bursts) clear();
         return;

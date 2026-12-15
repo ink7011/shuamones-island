@@ -41,7 +41,7 @@ for s in (-1,1):
   rod(pt(0,0,-.061),pt(0,0,.035),.357,tyre,n=60)
   for i in range(44):
    a=tau*i/44
-   rod(pt(a,.356,-.055),pt(a+.048,.356,.045),.003,carbon,n=4)
+   rod(pt(a,.355,-.055),pt(a+.048,.355,.045),.003,carbon,n=4)
   for r,d,m in [(.291,.107,tyre),(.27,.113,carbon),(.199,.117,ceramic),(.088,.12,carbon),(.056,.137,rimMetal),(.036,.145,carbon)]:
    rod(pt(0,0,d-.005),pt(0,0,d),r,m,n=44)
   box(x-.151,.372,s*.953,.073,.214,.023,cal,.011,b=.004)
@@ -62,6 +62,12 @@ for s in (-1,1):
  rod((.46,.775,s*.711),(.29,.806,s*.975),.027,carbon)
  oval(.273,.839,s*.994,.233,.102,.186,paint)
  oval(.198,.845,s*1.006,.096,.071,.154,smoke)
+ # Front shoulder vent and hood swage
+ for j in range(3):
+  x=.98+.061*j
+  w,h,c=profile(x)
+  rod((x,h+.006,s*(w-.105)),(x+.012,h+.006,s*(w-.024)),.009,carbon,n=6)
+ tube([(x,profile(x)[2]+.014,s*(.356+.07*sin((x-.9)*2.6))) for x in [.91+.079*j for j in range(17)]],.009,paint)
  # Faceted recessed lamp pocket flowing into fender line
  path=[(1.65,.764),(1.99,.59),(2.204,.485),(2.13,.734),(1.87,.821)]
  def lens(x,z,dy=0):
@@ -73,11 +79,15 @@ for s in (-1,1):
   p=lens(1.897+j*.078,.718-.033*j,.024)
   oval(*p,.068,.031,.053,led,n=9)
  # Front ducts with inset grille
- def nose(u,v,d=0):return 2.269+d,v,s*u
- pts=[(.19,.137),(.332,.361),(.792,.36),(.854,.221),(.758,.127)]
+ def nose(u,v,d=0):return 2.278+d,v,s*u
+ pts=[(.16,.137),(.345,.384),(.748,.373),(.818,.224),(.701,.127)]
  seal([nose(*v) for v in pts],carbon)
- tube([nose(*v,.006) for v in pts+[pts[0]]],.012,paint)
- for i in range(4):rod(nose(.266+i*.029,.176+.042*i,.008),nose(.766,.176+.042*i,.008),.006,ceramic)
+ tube([nose(*v,.01) for v in pts+[pts[0]]],.012,paint)
+ for j in range(4):
+  for k in range(8-j//2):
+   u=.317+.049*k+.024*(j%2);v=.173+.044*j
+   rod(nose(u,v,.005),nose(u+.026,v+.026,.005),.0027,ceramic,n=4)
+   rod(nose(u+.026,v+.026,.005),nose(u+.05,v,.005),.0027,ceramic,n=4)
  tube([(-2.256,y,s*z) for z,y in [(.12,.584),(.55,.59),(.788,.607),(.865,.56),(.77,.502),(.46,.512)]],.016,tail)
  for x in [-2.25]:
   rod((x,.234,s*.692),(x-.05,.234,s*.692),.086,chrome)
@@ -130,6 +140,10 @@ for z in (-.345,0):
  for j in [-1,1]:rod((.39,.839,z+j*.114),(.39,.778,z+j*.114),.002,chrome)
 if not purple:
  box(-2.12,.79,0,.26,.06,1.64,paint,.08)
+if purple:
+ layer("Link")
+ rod((0,-.5,0),(0,.5,0),.018,carbon,.021,n=10)
+ for y in [-.49,.49]:rod((0,y,-.027),(0,y,.027),.032,chrome,n=12)
 for j in (-1,1):
  layer('FrontShell' if j==1 else 'RearShell')
  loft([[(x-.26+j*.257,1.176-.16*z*z+h,z) for x,h in [(-.255,-.033),(-.255,0),(.255,0),(.255,-.033)]] for z in [-.567,-.55,-.37,-.188,0,.188,.37,.55,.567]],paint,True)

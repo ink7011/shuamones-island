@@ -193,3 +193,18 @@ aside {
   width: 57%;
   margin: 0;
 }
+#recordCue {
+  position: absolute;
+  bottom: 21%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.65em 1.3em;
+  background: #fff7e8;
+  color: #30291f;
+  border-radius: 2px;
+  font:
+    16px Georgia,
+    serif;
+  white-space: nowrap;
+  pointer-events: none;
+}

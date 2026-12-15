@@ -29,3 +29,9 @@ for a in [pi*.24,pi*.76,pi*1.19,pi*1.93]:
  rod((x*.972,1.33,z*.972),(x*.972,4.58,z*.972),.014,inlay)
 for r in [3.52,3.645]:
  torus(0,1.097,0,r,.008,gold,96,6,True)
+# Pressure ram, upper coupling and pitside guide bush.
+layer('Ram')
+cyl(0,-.5,0,.292,1.0,chrome,n=40)
+layer('Collar')
+cyl(0,.345,0,.434,.18,steel,n=40)
+cyl(0,.45,0,.356,.03,gold,n=40)

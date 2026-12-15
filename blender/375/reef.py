@@ -2,31 +2,38 @@ layer('Acropora')
 stem=mat('Lime skeleton','ad7860',.91)
 rose=mat('Vermilion polyps','eb8665',.84)
 tip=mat('Growing tips','ffd4a1',.78)
-oval(0,.028,0,.65,.162,.57,stem,n=17)
-for i in range(11):
+for i in range(7):
+ a=i*2.399
+ oval(.17*cos(a),-.018,.14*sin(a),.29+.08*sin(a),.197,.246,stem,a,n=11)
+for i in range(15):
  a=i*2.399;size=.38+.25*sin(i*3.77)**2
- r=.43*sqrt(i/11)
+ r=.43*sqrt(i/15)
  def branch(u,shift,lateral,base,bearing,m):
   rows=[]
   for k,diam in [(0,1),(.28,.81),(.68,.72),(.91,.61),(1,.125)]:
    x,y,z=u
    rows.append([(x+k*shift*cos(bearing)+diam*base*cos(j*tau/7),y+k*lateral,z+k*shift*sin(bearing)+diam*base*sin(j*tau/7)) for j in range(7)])
   loft(rows,m,True)
- branch((.37*r*cos(a),.042,.37*r*sin(a)),.75*r,size,.064,a,rose)
+ branch((.37*r*cos(a),.002,.37*r*sin(a)),.75*r,size,.049,a,rose)
  for j in range(5):
-  f=.39+.119*j;v=(r*(.37+.75*f)*cos(a),.042+f*size,r*(.37+.75*f)*sin(a))
-  branch(v,.081+.05*sin(i+j),.12+.047*sin(a+j),.031,a+2.4*j,tip if j>2 else rose)
+  f=.31+.142*j;v=(r*(.37+.75*f)*cos(a),.002+f*size,r*(.37+.75*f)*sin(a))
+  branch(v,.081+.05*sin(i+j),.12+.047*sin(a+j),.022,a+2.4*j,tip if j>2 else rose)
+  if j>=2:
+   az=a+2.4*j
+   d=.081+.05*sin(i+j)
+   q=(v[0]+.65*d*cos(az),v[1]+.65*(.12+.047*sin(a+j)),v[2]+.65*d*sin(az))
+   branch(q,.048,.069,.013,az+1.61,tip)
 layer('Brain')
 groove=mat('Ochre ridges','dda765',.81)
 rings=[]
-for j in range(39):
- a=-.24+j*1.8/38
+for j in range(55):
+ a=-.24+j*1.8/54
  row=[]
- for i in range(76):
-  t=i*tau/76
+ for i in range(108):
+  t=i*tau/108
   b=cos(a)*cos(t);d=cos(a)*sin(t)
-  wave=sin(24*b+4*sin(d*6)+2*sin(a*9)+sin(t*5)*cos(a))
-  k=.489+.036*math.tanh(3*wave)+.034*cos(3*t)*cos(a)
+  wave=sin(35*b+5*sin(d*7)+2*sin(a*10)+sin(t*5)*cos(a))
+  k=.489+.047*math.tanh(2.2*wave)+.034*cos(3*t)*cos(a)
   row.append((b*k,.069+.77*k*sin(a),d*k*.91))
  rings.append(row)
 loft(rings,groove,True)

@@ -1,3 +1,4 @@
+import { sea, cruise, pinDock } from "../../../src/islandEvents";
 import { world } from "../../../src/clock";
 import { finishLight } from "../../../src/finishes";
 import * as T from "three";
@@ -60,6 +61,7 @@ function finish(g: T.Group, env: T.Texture, mineral: T.Texture) {
     if (o.parent?.name.startsWith("In_")) o.layers.set(1);
     if (seen.has(m)) return;
     seen.add(m);
+    if (m.name.startsWith("Strelitzia")) m.side = T.DoubleSide;
     m.envMap = env;
     m.envMapIntensity = m.transparent ? 1.45 : 0.34;
     finishLight(m, !!o.parent?.name.startsWith("In_"));
@@ -162,6 +164,17 @@ export function estate(
     interior: string,
   ) {
     let detailed = false;
+    const moving = origin === yacht;
+    const distance = (p: T.Vector3) =>
+      p.distanceToSquared(moving ? sea : origin);
+    function align(g: T.Group) {
+      if (!moving) return;
+      g.position.copy(sea);
+      g.rotation.y = cruise.yaw;
+      for (const o of g.children)
+        if (o.name === "Quay" || o.name === "Passerelle" || o.name === "Rivage")
+          pinDock(o);
+    }
     const load = async (url: string) => {
       const g = await assets.scene(url);
       finish(g, env, mineral);
@@ -174,10 +187,12 @@ export function estate(
       owners,
       () => load(near),
       (p) =>
-        p.distanceToSquared(origin) < 190 ** 2 ||
+        Math.min(distance(p), p.distanceToSquared(origin)) < 190 ** 2 ||
         (world.film && world.seconds > 156 && world.seconds < 600),
       (g, p) => {
-        g.visible = p.distanceToSquared(origin) < 166 ** 2;
+        align(g);
+        g.visible =
+          Math.min(distance(p), p.distanceToSquared(origin)) < 166 ** 2;
         detailed = g.visible;
       },
     );
@@ -187,6 +202,7 @@ export function estate(
       () => load(far),
       () => true,
       (g) => {
+        align(g);
         g.visible = !detailed;
       },
     );
@@ -200,26 +216,45 @@ export function estate(
         g.traverse((o) => o.layers.set(1));
         return g;
       },
-      (p) => p.distanceToSquared(origin) < (world.film ? 96 : 57) ** 2,
+      (p) => distance(p) < (world.film ? 96 : 57) ** 2,
       (g, p) => {
-        g.visible = p.distanceToSquared(origin) < 49 ** 2;
+        align(g);
+        g.visible = distance(p) < 49 ** 2;
       },
     );
     return [high, low, inside];
   }
-  const landing=V(253,7.497,337)
+  const landing = V(253, 7.497, 337);
   const parts = [
-    region(scene,owners,async()=>{
-      const g=await assets.scene('hero/AIR01.glb')
-      g.position.copy(landing)
-      g.traverse(o=>{if(o instanceof T.Mesh){o.material.envMap=env;o.material.envMapIntensity=.78;o.castShadow=!o.material.transparent;if(o.material.transparent){o.material.side=T.DoubleSide;o.material.depthWrite=false}}})
-      return g
-    },p=>p.distanceToSquared(landing)<300**2,(g,p)=>{g.visible=p.distanceToSquared(landing)<275**2}),
+    region(
+      scene,
+      owners,
+      async () => {
+        const g = await assets.scene("hero/AIR01.glb");
+        g.position.copy(landing);
+        g.traverse((o) => {
+          if (o instanceof T.Mesh) {
+            o.material.envMap = env;
+            o.material.envMapIntensity = 0.78;
+            o.castShadow = !o.material.transparent;
+            if (o.material.transparent) {
+              o.material.side = T.DoubleSide;
+              o.material.depthWrite = false;
+            }
+          }
+        });
+        return g;
+      },
+      (p) => p.distanceToSquared(landing) < 300 ** 2,
+      (g, p) => {
+        g.visible = p.distanceToSquared(landing) < 275 ** 2;
+      },
+    ),
     ...asset(
       villa,
       new URL("./villa-far.glb", import.meta.url).href,
       "hero/villa.glb",
-      "hero/villa-inside.glb",
+      "hero/salon382.glb",
     ),
     ...asset(
       yacht,

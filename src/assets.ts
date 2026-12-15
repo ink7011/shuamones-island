@@ -1,3 +1,4 @@
+import { storm } from "./islandEvents";
 import * as T from "three";
 import type { Resources } from "./resources";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -83,11 +84,12 @@ export class ChunkManager {
         mat.customProgramCacheKey = () => "wind";
         mat.onBeforeCompile = (s) => {
           s.uniforms.time = time;
+          s.uniforms.gust = storm;
           s.vertexShader =
-            "uniform float time;\n" +
+            "uniform float gust;uniform float time;\n" +
             s.vertexShader.replace(
               "#include <begin_vertex>",
-              "#include <begin_vertex>\ntransformed.x+=.023*position.y*sin(time*1.7+instanceMatrix[3].x+position.z*2.);transformed.y+=.028*length(position.xz)*sin(time*2.31+instanceMatrix[3].z+position.x);",
+              "#include <begin_vertex>\ntransformed.x+=(.023+.055*gust)*position.y*sin(time*1.7+instanceMatrix[3].x+position.z*2.);transformed.y+=.028*length(position.xz)*sin(time*2.31+instanceMatrix[3].z+position.x);",
             );
         };
       }

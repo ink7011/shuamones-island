@@ -231,6 +231,8 @@ export function makeGuide(
       );
     }
     visible = T.MathUtils.damp(visible, inside ? 1 : 0, 4, dt);
+    if(Math.abs(p.z-433)<2 && Math.abs(p.x-232)<2.5)
+      p.y=Math.max(p.y,-2.4+1.16*(1-T.MathUtils.smoothstep(Math.abs(p.z-433),1,2)))
     fish.visible = visible > 0.005;
     fish.scale.setScalar(0.43 * visible);
     fish.userData.clearance = p.y - floor(p.x, p.z) + 0.65;

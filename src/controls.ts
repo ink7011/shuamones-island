@@ -1,3 +1,5 @@
+import { localPoint } from "./islandEvents";
+import { player, driver } from "./vehicle";
 import { lift } from "./motor";
 import { partition } from "./clearance";
 import { estateBounds } from "../world/regions/private-estate/clearance";
@@ -74,8 +76,24 @@ export function createControls(
       );
     }
   }
-  estateBounds(boxes);
-  const blocked = partition(boxes);
+  const hull: T.Box3[] = [];
+  estateBounds(boxes, hull);
+  const fixed = partition(boxes),
+    mobile = partition(hull),
+    start = new T.Vector3(),
+    end = new T.Vector3();
+  const blocked = (a: T.Vector3, b: T.Vector3) =>
+    fixed(a, b) || mobile(localPoint(start.copy(a)), localPoint(end.copy(b)));
+  const drive = driver(camera, blocked);
+  let journal = () => {};
+  const probe = new T.Vector3();
+  function obstructed(a: T.Vector3, b: T.Vector3) {
+    const n = Math.ceil(a.distanceTo(b) / 0.15);
+    for (let i = 1; i < n; i++)
+      if (blocked(a, probe.lerpVectors(a, b, i / n))) return true;
+    return false;
+  }
+  window.addEventListener("pagehide", drive.save, options);
   function release() {
     if (!drag) return;
     const { id, el } = drag;
@@ -161,7 +179,7 @@ export function createControls(
     target = 20;
   }
   function zoom(amount: number) {
-    if (!active || paused) return;
+    if (player.driving || !active || paused) return;
     camera.getWorldDirection(axis);
     target = clamp(target + amount, 3, 50);
   }
@@ -192,7 +210,15 @@ export function createControls(
     el.addEventListener(
       "pointerdown",
       (e) => {
-        if (!active || paused || drag || e.button !== 0 || !e.isPrimary) return;
+        if (
+          player.driving ||
+          !active ||
+          paused ||
+          drag ||
+          e.button !== 0 ||
+          !e.isPrimary
+        )
+          return;
         if (!panel.hidden) {
           showPanel(false);
           canvas.focus();
@@ -266,6 +292,7 @@ export function createControls(
     (e) => {
       if (!active || e.metaKey || e.altKey || e.ctrlKey || e.defaultPrevented)
         return;
+      if (document.querySelector("dialog[open]")) return;
       if (e.code === "Escape") {
         if (!e.repeat) {
           if (!panel.hidden) {
@@ -282,6 +309,37 @@ export function createControls(
         !(e.target === document.body || e.target === canvas)
       )
         return;
+      if (
+        player.phase === "GARAGE_RETURN_SEQUENCE" ||
+        player.phase === "VEHICLE_STORED"
+      ) {
+        e.preventDefault();
+        return;
+      }
+      if (!e.repeat && e.code === "KeyJ") {
+        journal();
+        return;
+      }
+      if (
+        player.driving &&
+        ["KeyW", "KeyA", "KeyS", "KeyD", "Space"].includes(e.code)
+      ) {
+        keys.add(e.code);
+        e.preventDefault();
+        return;
+      }
+      if (!e.repeat && drive.key(e.code)) {
+        e.preventDefault();
+        if (e.code === "KeyE" || e.code === "KeyR") clear();
+        distance = target = 20;
+        offset.set(0, 0, 0);
+        return;
+      }
+      if (
+        player.driving ||
+        (e.code === "KeyE" && e.repeat && !keys.has(e.code))
+      )
+        return;
       if (movement.has(e.code)) {
         e.preventDefault();
         keys.add(e.code);
@@ -293,7 +351,9 @@ export function createControls(
         e.code === "KeyM" &&
         Math.hypot(camera.position.x - 209, camera.position.z - 315) < 12
       )
-        lift.open = !lift.open;
+        if (player.stored) drive.recall();
+        else if (Math.hypot(player.car.x - 209, player.car.z - 315) > 6)
+          lift.open = !lift.open;
       if (e.code === "KeyY") visit(32 + (yachtIndex++ % 6));
       if (e.code === "KeyV") visit(21 + (villaIndex++ % 11));
       if (e.code === "KeyI") visit(15 + (roomIndex++ % 6));
@@ -318,7 +378,21 @@ export function createControls(
     yachtIndex = 0;
   function visit(i: number) {
     clear();
-    preset(i);
+    if (player.driving) return;
+    if (i === 38) {
+      if (player.stored) {
+        camera.position.set(212.45, 3.2, 309.74);
+        camera.lookAt(213, 1.63, 315);
+        document.querySelector("strong")!.textContent = "Motor Gallery";
+        return;
+      }
+      camera.position.copy(player.car);
+      camera.position.y += 1.85;
+      camera.position.x += 4;
+      camera.position.z -= 3;
+      camera.lookAt(player.car.x, player.car.y + 0.72, player.car.z);
+      document.querySelector("strong")!.textContent = "Provence · X-01";
+    } else preset(i);
     distance = target = 20;
     offset.set(0, 0, 0);
   }
@@ -341,6 +415,8 @@ export function createControls(
   const delta = new T.Vector3(),
     forward = new T.Vector3();
   function update(dt: number) {
+    if ((get("journal") as HTMLDialogElement).open || drive.update(dt, keys))
+      return;
     const f = 1 - Math.exp(-18 * dt);
     camera.rotation.y += yaw * f;
     camera.rotation.x = clamp(camera.rotation.x + pitch * f, -1.55, 1.55);
@@ -394,7 +470,18 @@ export function createControls(
         ground(next.x, next.z, camera.position.y) + 0.55,
         -36,
       );
-      if (blocked(camera.position, next)) {
+      if (
+        blocked(camera.position, next) ||
+        (Math.abs(next.y - player.car.y - 0.65) < 0.76 &&
+          Math.abs(
+            (next.x - player.car.x) * Math.cos(player.yaw) -
+              (next.z - player.car.z) * Math.sin(player.yaw),
+          ) < 2.43 &&
+          Math.abs(
+            (next.x - player.car.x) * Math.sin(player.yaw) +
+              (next.z - player.car.z) * Math.cos(player.yaw),
+          ) < 1.12)
+      ) {
         target = distance;
         break;
       }
@@ -406,8 +493,16 @@ export function createControls(
   }
   return {
     update,
+    visit,
+    clear,
+    obstructed,
+    onGuide(fn: () => void) {
+      journal = fn;
+    },
     enable(value: boolean) {
-      active = value;
+      if (active) drive.save();
+      player.free = active = value;
+      drive.sync();
       showPanel(false);
       paused = false;
       gestureScale = 0;

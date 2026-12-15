@@ -2,6 +2,7 @@ import * as T from "three";
 import { surfaceHeight, height, R, C, S } from "./terrain";
 import { Batch, ball, cube, pole, V, seaGlass, warm } from "./detail";
 import { night, time } from "./light";
+export const shoreCalls = Array.from({ length: 4 }, () => new T.Vector3());
 export function coast(
   scene: T.Scene,
   m: Record<string, T.BufferGeometry>,
@@ -24,6 +25,7 @@ export function coast(
     );
   }
   blade.computeVertexNormals();
+  blade.userData.species = "plumeria";
   const cove = new Batch();
   function swingTree(beach: Batch, dx: number, dz: number) {
     const V = (x: number, y: number, z: number) =>
@@ -394,6 +396,7 @@ export function coast(
             height(px, z) + 0.125 + h + (j === 1 || j === 2 ? 0.124 : 0),
             z + (j > 2 ? side * 0.19 : 0),
           );
+          if (j === 1) shoreCalls[i].copy(o.position);
           if (j > 2) o.rotation.x = side * (fly ? 0.6 * S(t * 14) : 1.4);
         },
       );

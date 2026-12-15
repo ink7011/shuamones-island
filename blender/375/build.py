@@ -46,7 +46,8 @@ def finish():
   uv=co.reshape(-1,3)[ids][np.arange(len(ids))[:,None],(axis[:,None]+[1,2])%3]
   mesh.uv_layers.new(name='Metric').data.foreach_set('uv',uv.astype('f').ravel())
   print('QA375',o.name,len(ids)-2*len(counts))
-if name in ('X01','X02'):file='cars'
+if name=='X01-candidate':file='provence'
+elif name in ('X01','X02'):file='cars'
 else:file=name
 exec(compile((src/(file+'.py')).read_text(),file,'exec'))
 program=(root/'blender/studio.py').read_text().split('def output(path,split=False):')[1]

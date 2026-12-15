@@ -1,3 +1,4 @@
+import { storm } from "./islandEvents";
 import { edit } from "./film";
 import { world } from "./clock";
 import * as T from "three";
@@ -55,8 +56,10 @@ export class EnvironmentManager {
       );
       if (color === asphalt)
         m.onBeforeRender = () => {
-          m.material.roughness = 1 - 0.88 * edit.rain;
-          m.material.color.setHex(asphalt).multiplyScalar(1 - 0.53 * edit.rain);
+          m.material.roughness = 1 - 0.88 * (edit.rain || storm.value);
+          m.material.color
+            .setHex(asphalt)
+            .multiplyScalar(1 - 0.53 * (edit.rain || storm.value));
         };
       if (color === asphalt)
         m.material.onBeforeCompile = (s) => {
@@ -76,6 +79,26 @@ export class EnvironmentManager {
       m.receiveShadow = true;
       scene.add(m);
     }
+    // Connect the 6.20 m gallery apron to the 5.16 m road.
+    const apron = new T.BufferGeometry();
+    apron.setAttribute(
+      "position",
+      new T.Float32BufferAttribute(
+        [
+          188, 5.17, 309, 188, 5.17, 322, 194, 5.17, 309, 194, 5.17, 322, 203,
+          6.2, 309, 203, 6.2, 322,
+        ],
+        3,
+      ),
+    );
+    apron.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5]);
+    apron.computeVertexNormals();
+    const ramp = new T.Mesh(
+      apron,
+      new T.MeshStandardMaterial({ color: asphalt }),
+    );
+    ramp.receiveShadow = true;
+    scene.add(ramp);
     strip(-6, 6, 0, asphalt);
     strip(-0.12, 0.12, 0.026, 0xffcf59, true);
     for (const side of [-1, 1])
@@ -85,6 +108,7 @@ export class EnvironmentManager {
         continue;
       const p = path(i, 6.5),
         q = path(i + 2, 6.5);
+      if (p.x > 180 && p.x < 208 && Math.abs(p.z - 315) < 9) continue;
       box(p.x, p.y + 0.33, p.z, 0.19, 1, 0.19, 0x737474);
       box(
         (p.x + q.x) / 2,

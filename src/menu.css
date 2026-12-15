@@ -181,3 +181,77 @@ body[data-film].watching #transport:has(:focus-visible) {
     height: 32px;
   }
 }
+[data-language] {
+  font: 500 14px system-ui;
+  letter-spacing: normal;
+  border: 1px solid #b4b7a7;
+  border-radius: 5px;
+  background: #faf7ed;
+  color: #213531;
+  padding: 6px 9px;
+}
+#menu > [data-language] {
+  position: absolute;
+  right: 4%;
+  top: 5%;
+}
+#sail {
+  font-size: 13px;
+  padding: 6px 9px;
+}
+#sail:disabled {
+  opacity: 0.65;
+}
+:lang(zh-CN) #journal,
+:lang(zh-CN) #hud {
+  line-height: 1.55;
+}
+html[lang="zh-CN"] .driving #driveStatus:after {
+  content: "WASD 驾驶 · 空格 刹车 · C 视角 · T 车顶 · R 恢复";
+}
+html[lang="zh-CN"] #journal :is(h2, b) {
+  font-family: "Songti SC", "Noto Serif SC", serif;
+}
+#weatherStatus {
+  display: block;
+  margin: -4px 0 12px;
+  font: 12px system-ui;
+  color: #edd9ab;
+}
+
+#debut {
+  width: min(96vw, calc((100dvh - 110px)*16/9));
+  max-width: 1920px;
+  background: #07151c;
+  border: 0;
+  padding: 0;
+  color: #fff7e7;
+  font: 14px system-ui;
+}
+#debut::backdrop { background: #02090df7 }
+.filmTop, .filmFoot {
+  display:flex; align-items:center; gap:14px; padding:10px 16px;
+}
+.filmTop b { margin-right:auto; letter-spacing:.14em }
+#debut button, #debut select {
+  background:#10252e; border:1px solid #60757a; border-radius:4px;
+  padding:6px; color:inherit; font:inherit;
+}
+.filmFoot {justify-content:space-between;font-size:12px}
+#debut video {display:block;width:100%;height:auto;aspect-ratio:16/9}
+#debut video::cue {font-family:Georgia,serif;background:transparent;color:white;text-shadow:0 1px 4px black,0 0 8px #000}
+#debut video::cue(.translation) {font-size:78%}
+@media(max-width:610px),(max-height:500px){
+ .filmTop b,.filmFoot{display:none}
+ .filmTop {justify-content:space-between;padding:6px 10px}
+ #debut{width:min(100vw,calc((100dvh - 52px)*16/9))}
+}
+#debut .screen {position:relative}
+#debut .captions {
+  pointer-events:none;position:absolute;bottom:15%;left:4%;right:4%;
+  text-align:center;color:white;font:clamp(12px,1.8vw,34px)/1.35 Georgia,serif;
+  text-shadow:0 1px 3px #000,0 0 8px #000;opacity:0;transition:opacity .16s;
+}
+#debut .captions small {display:block;font:80%/1.6 system-ui;letter-spacing:.04em}
+#debut .captions.active {opacity:1}
+#debut video:not(:fullscreen)::cue {color:transparent;text-shadow:none}
